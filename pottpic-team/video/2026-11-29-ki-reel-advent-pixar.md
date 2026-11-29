@@ -8,6 +8,7 @@
 
 ## Dateien (Ordner `2026-11-29-ki-reel-advent-pixar/`)
 - `Advent_Luke_Moni_Pixar.mp4`: fertiges Reel, 25,9 s, 1080×1920, weiche Überblendungen, eigene ruhige Musik (-16 LUFS), ohne Text
+- `Advent_Luke_Moni_Pixar_kurz.mp4`: **Kurzversion, 18,6 s** (Monis Wunsch: 15 bis 20 Sekunden reichen). Gleiche 7 Szenen, je 3 s, gleiche Musik, ohne neue Credits geschnitten. **Das ist die Version zum Posten.**
 - `szenen/szene1.mp4` … `szene7.mp4`: die einzelnen Szenen in Originalqualität (720p), damit man einzelne Szenen tauschen kann
 - `Musik_76bpm_eigenproduktion.mp3` + `musik_advent.py`: die Musik einzeln (Spieluhr, weiche Fläche, sanfter Groove), kein bekanntes Lied, kein GEMA-Thema
 - `Cover.jpg`: Cover-Vorschlag (Schneeflocken-Szene)
@@ -40,6 +41,11 @@ Genießt die ruhige Zeit mit euren Fellnasen. ❤️
 Das Video ist KI-generiert im Pixar-Look, aber Luke und ich sind echt. 😄
 
 #esbeginntmiteinemwau #pottpic #hundefotografie #advent #labrador
+
+## Für die nächsten KI-Reels (Monis Wunsch vom 29.11.)
+- **15 bis 20 Sekunden reichen**, Hauptsache sehr preiswert.
+- Seedance Fast 2.0 rechnet mindestens 4 Sekunden pro Szene ab (3 s kostet genauso viel wie 4 s). Am günstigsten also: **4 bis 5 Szenen à 4 s = 3.760 bis 4.700 Credits**, im Schnitt auf je 3 bis 4 s kürzen.
+- Erst eine Testszene machen, dann den Rest.
 
 ## Hinweise
 - Beim Hochladen in Insta die KI-Kennzeichnung („Mit KI erstellt“) anschalten und keinen Insta-Sound drüberlegen, die Musik ist schon drin.
