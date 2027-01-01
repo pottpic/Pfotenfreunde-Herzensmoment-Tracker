@@ -42,6 +42,9 @@ Skill `.claude/skills/revier-check/` („/revier-check“, „Revier-Check“, f
 ## Video-Seite (YouTube → Transkript → Webseite)
 Skill `.claude/skills/video-seite/` („/video-seite <link>“, „mach aus dem Video 'ne Seite“): Die **Seiten-Werkstatt** (`pottpic-team/seiten-werkstatt/seiten_werkstatt.py`, 0 €, kein API-Schlüssel) holt das Transkript von 'nem YouTube-Video und baut daraus Blogartikel, Landingpage oder Kurzfassung im Look von Pottpic, Derner oder Pfotenfreunde – entweder vom Team in Monis Ton umgeschrieben oder nur sauber aufbereitet. Sperrt YouTube den Abruf, schickt Moni das kopierte Transkript (Plan B). Fremde Videos: immer mit Quelle, nix eins zu eins. Braucht die Umgebung „pfotenfreunde-herzensmoment-tracker“ (YouTube erlaubt).
 
+## Skool-Check (Communities auswerten)
+Skill `.claude/skills/skool-check/` („/skool-check“, „Skool-Check“ plus Screenshots): Claude liest die Zahlen aus Monis Skool-Screenshots ab und gibt einen Code zurück, den Moni ins Tool einfügt (`pottpic-team/skool-check/index.html`, 0 €). Das Tool zeigt Wachstum und welche Posts Leute zum Mitmachen bringen. Die Daten liegen nur in Monis Browser. **Echte Zahlen und Mitgliedernamen nie ins Repo, das ist öffentlich.**
+
 ## Posten über Metricool (Pottpic)
 Pottpic-Posts (Insta, Facebook, TikTok) werden über **Metricool** eingeplant, das postet dann von alleine. Die Meta Business Suite ist nur noch Plan B.
 - Verbunden über den claude.ai-Connector „Metricool Social Media Management“ (keine API, kein Schlüssel). Anleitung: `pottpic-team/METRICOOL.md`.
