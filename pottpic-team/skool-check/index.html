@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Skool-Check</title>
+<meta name="claude:search" content="Ein Auswertungs-Tool für Skool-Communities: Mitglieder-Wachstum, About-Besuche, Beitritte und welche Posts Kommentare und Likes bringen. Zahlen kommen per eingefügtem Code oder von Hand rein und bleiben im Browser. Warmer Look in Braun und Gold mit Verlaufskurve, Balken und Tipps.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fdf7ef,#17110c);--paper:light-dark(#fffcf7,#211912);--ink:light-dark(#1a120b,#f6ece0);--muted:light-dark(#6e5a48,#b8a591);--line:light-dark(#eadcc8,#3a2d22);--acc:light-dark(#c9651a,#f5a623);--soft:light-dark(#dcc7ab,#5b4636);--btn:light-dark(#3d2c1e,#f5a623);--onbtn:light-dark(#fdf7ef,#17110c);--band:light-dark(#3d2c1e,#2a1d13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next",Avenir,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h2{font-size:24px;line-height:1.2}h3{font-size:17px}
+.w{max-width:1080px;margin:auto;padding-inline:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.seg label{min-height:44px;cursor:pointer}
+button{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:8px 16px;font-weight:600}
+button.main{background:var(--btn);color:var(--onbtn);border-color:var(--btn)}
+button.link{background:none;border:0;padding:8px;text-decoration:underline;font-weight:500}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--soft);border-radius:10px;background:var(--bg)}
+.small{font-size:14px;color:var(--muted)}
+#demo,#warn{background:#f5a623;color:#1a120b;padding:10px 0;font-weight:600}
+header{background:var(--band);color:#fdf7ef;padding:20px 0 28px}
+header :focus-visible{outline-color:#f5a623}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.top h1{font-size:20px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{background:none;color:#fdf7ef;border-color:#8a6d55}
+.tabs button[aria-pressed=true]{background:#f5a623;border-color:#f5a623;color:#1a120b}
+.hero{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:28px;margin-top:24px;align-items:center}
+.hero h2{font-size:clamp(28px,4.4vw,42px);line-height:1.08;text-wrap:balance}
+.hero p{margin-top:12px;color:#e9dac6}
+.plot{position:relative}.plot svg{width:100%;height:230px;display:block;touch-action:pan-y}
+.plot text{fill:#e9dac6;font-size:13px}
+#tip{position:absolute;top:0;background:#fdf7ef;color:#1a120b;padding:6px 10px;border-radius:8px;font-size:14px;pointer-events:none;white-space:nowrap}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line);background:var(--paper)}
+.kpi .w{grid-column:1/-1;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding-block:20px}
+.kpi b{display:block;font-size:32px;line-height:1.15}
+section{padding:32px 0 0}
+.tips{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin:16px 0 0;padding:0;list-style:none}
+.tips li{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px}
+.tips p{margin-top:4px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 18px}.ctl label{flex:1 1 150px;max-width:240px}
+label{font-size:14px;color:var(--muted)}label input,label select,label textarea{font-size:16px;color:var(--ink);margin-top:4px;display:block}
+.bar{display:grid;grid-template-columns:130px minmax(0,1fr) 112px;gap:12px;align-items:center;padding:6px 0}
+.bar i{display:block;height:20px;border-radius:0 4px 4px 0;background:var(--soft);min-width:2px}
+.bar.best i{background:var(--acc)}.bar.best{font-weight:700}
+.bar span:first-child{overflow-wrap:anywhere}
+.bar small{display:block;font-size:13px;color:var(--muted);font-weight:400}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0}
+.row div:first-child{flex:1;overflow-wrap:anywhere}.row div:last-child{text-align:right}#best,#flop{margin-top:12px}.row .act{flex:none;display:flex}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.in{background:var(--paper);border-top:1px solid var(--line);margin-top:36px;padding:32px 0 48px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+textarea{min-height:110px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-top:14px;align-items:end}
+.wide{grid-column:1/-1}.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;min-height:22px;margin:0}
+details{border-top:1px solid var(--line);margin-top:20px}summary{min-height:48px;padding:12px 0;font-weight:700;font-size:17px;cursor:pointer}
+.err{color:light-dark(#a32015,#ff9d8f);font-weight:600;margin-top:10px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1a120b;color:#fdf7ef;border:1px solid #8a6d55;border-radius:12px;padding:8px 16px;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 24px);z-index:9}
+#toast button{background:none;border:0;color:#f5a623}
+@media(max-width:760px){.hero,.cols{grid-template-columns:minmax(0,1fr)}.hero{gap:18px}.kpi .w{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{grid-template-columns:92px minmax(0,1fr) 88px;gap:8px;font-size:15px}.plot svg{height:190px}}
+</style></head><body>
+<div id="demo" hidden><div class="w">Beispielzahlen, alle ausgedacht. Sobald du was Echtes einträgst, sind sie weg.</div></div>
+<div id="warn" hidden><div class="w">Dein Browser lässt mich hier nix speichern. Kopier dir am Ende die Sicherung, sonst ist alles weg.</div></div>
+<header><div class="w">
+ <div class="top"><h1>Skool-Check</h1><div class="tabs" id="tabs" role="group" aria-label="Community"></div></div>
+ <div class="hero"><div><h2 id="head"></h2><p id="sub"></p></div>
+ <div class="plot"><svg id="chart" tabindex="0" role="img"></svg><div id="tip" hidden></div></div></div>
+</div></header>
+<div class="kpi"><div class="w" id="kpi"></div></div>
+<main>
+<section class="w"><h2>Was du jetzt machen kannst</h2><ul class="tips" id="tips"></ul></section>
+<section class="w"><h2>Was Leute mitmachen lässt</h2>
+ <div class="ctl">
+ <label>Sortiert nach<select id="grp"><option value="art">Post-Art</option><option value="thema">Thema</option><option value="tag">Wochentag</option></select></label>
+ <label>Gezählt werden<select id="met"><option value="kommentare">Kommentare</option><option value="likes">Likes</option></select></label>
+ <label>Zeitraum<select id="per"><option value="90">Letzte 90 Tage</option><option value="30">Letzte 30 Tage</option><option value="0">Alles</option></select></label></div>
+ <div id="bars"></div><p class="small" id="note"></p></section>
+<section class="w cols"><div><h2>Am besten gelaufen</h2><div id="best"></div></div><div><h2>Eher still geblieben</h2><div id="flop"></div></div></section>
+<div class="in"><div class="w">
+ <h2>Neue Zahlen rein</h2>
+ <p class="small">Schick Claude deine Skool-Screenshots und schreib „Skool-Check“ dazu. Du kriegst ’nen Code zurück, den fügst du hier ein.</p>
+ <label style="display:block;margin-top:14px">Code von Claude oder aus deiner Sicherung<textarea id="code" spellcheck="false" autocapitalize="off"></textarea></label>
+ <p class="err" id="codeErr" role="alert" hidden></p>
+ <div class="btns"><button class="main" id="imp">Übernehmen</button><button id="bak">Sicherung kopieren</button></div>
+ <p class="small" id="bakInfo" style="margin-top:8px"></p>
+ <details id="dS"><summary>Stand von Hand eintragen</summary><form id="fS" novalidate><div class="grid">
+  <label>Datum<input type="date" id="s_datum"></label>
+  <label>Mitglieder gesamt<input inputmode="numeric" id="s_mitglieder"></label>
+  <label>Zeitraum in Tagen<input inputmode="numeric" id="s_tage" placeholder="30"></label>
+  <label>About-Besuche<input inputmode="numeric" id="s_besuche"></label>
+  <label>Neu dazu<input inputmode="numeric" id="s_neu"></label>
+  <label>Ausgetreten<input inputmode="numeric" id="s_weg"></label>
+  <label>Beitrittsquote in %<input inputmode="decimal" id="s_quote"></label></div>
+  <p class="small" style="margin-top:8px">Was Skool dir nicht anzeigt, lässt du leer. Die Quote brauchst du nur, wenn „Neu dazu“ fehlt.</p>
+  <p class="err" id="sErr" role="alert" hidden></p>
+  <div class="btns"><button class="main" id="sBtn">Stand speichern</button><button type="button" id="sX" hidden>Abbrechen</button></div></form></details>
+ <details id="dP"><summary>Post von Hand eintragen</summary><form id="fP" novalidate><div class="grid">
+  <label class="wide">Titel oder erster Satz<input id="p_titel" maxlength="160"></label>
+  <label>Datum<input type="date" id="p_datum"></label>
+  <label>Post-Art<select id="p_art"></select></label>
+  <label>Thema<input id="p_thema" maxlength="40" placeholder="z. B. Gassi"></label>
+  <label>Kommentare<input inputmode="numeric" id="p_kommentare"></label>
+  <label>Likes<input inputmode="numeric" id="p_likes"></label>
+  <label class="chk"><input type="checkbox" id="p_ca">Datum nur ungefähr</label></div>
+  <p class="err" id="pErr" role="alert" hidden></p>
+  <div class="btns"><button class="main" id="pBtn">Post speichern</button><button type="button" id="pX" hidden>Abbrechen</button></div></form></details>
+ <details id="dL"><summary>Alle Einträge ansehen und ändern</summary><h3>Stände</h3><div id="lS"></div><h3 style="margin-top:20px">Posts</h3><div id="lP"></div></details>
+ <p class="small" style="margin-top:24px">Alles bleibt in diesem Browser auf diesem Gerät. Für ’n anderes Gerät: Sicherung kopieren, dort einfügen. Keine Mitgliedernamen eintragen, die braucht’s hier nicht.</p>
+</div></div></main>
+<div id="toast" role="status" hidden><span id="tMsg"></span><button id="undo">Rückgängig</button></div>
+<script>{
+const $=i=>document.getElementById(i), KEY='skool-check-v1';
+const COM={pfotenfreunde:'Pfotenfreunde',anpfiff:'Anpfiff',campingliebe:'Campingliebe'};
+const ART=['Frage','Umfrage','Foto-Aufruf','Challenge','Geschichte','Willkommen','Brücken-Post','Info','Sonstiges'];
+const TAG=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nf=(n,d=0)=>n.toLocaleString('de-DE',{maximumFractionDigits:d});
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date;return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const num=s=>{const[a,b,c]=s.split('-').map(Number);return Date.UTC(a,b-1,c)/864e5};
+const iso=n=>new Date(n*864e5).toISOString().slice(0,10);
+const isDate=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&!isNaN(num(s))&&iso(num(s))===s;
+const fd=(s,y)=>new Date(num(s)*864e5).toLocaleDateString('de-DE',{timeZone:'UTC',day:'numeric',month:y?'2-digit':'long',...(y?{year:'2-digit'}:{})});
+const wd=s=>(new Date(num(s)*864e5).getUTCDay()+6)%7;
+const empty=()=>({c:Object.fromEntries(Object.keys(COM).map(k=>[k,{zahlen:[],posts:[]}])),bak:null});
+const has=d=>Object.values(d.c).some(x=>x.zahlen.length||x.posts.length);
+const many=(n,a,b)=>nf(n)+' '+(n===1?a:b);
+
+// Prüfen: wirft eine verständliche Meldung, statt halbe Daten zu speichern
+const whole=(v,name)=>{if(v==null||v==='')return;const n=typeof v==='number'?v:/^\d+$/.test(String(v).replace(/[.\s](?=\d{3}(\D|$))/g,''))?+String(v).replace(/[.\s]/g,''):NaN;if(!Number.isInteger(n)||n<0)throw Error(name+' muss ’ne ganze Zahl sein.');return n};
+const clean=o=>Object.fromEntries(Object.entries(o).filter(([,v])=>v!==undefined));
+function okS(r){
+ if(!isDate(r?.datum))throw Error('Bei ’nem Stand fehlt das Datum.');
+ if(r.datum>today())throw Error('Das Datum '+fd(r.datum)+' liegt in der Zukunft.');
+ let q=r.quote==null||r.quote===''?undefined:+String(r.quote).replace(',','.').replace('%','');
+ if(q!==undefined&&!(q>=0&&q<=100))throw Error('Die Beitrittsquote muss zwischen 0 und 100 liegen.');
+ const o=clean({datum:r.datum,mitglieder:whole(r.mitglieder,'Mitglieder'),besuche:whole(r.besuche,'About-Besuche'),neu:whole(r.neu,'Neu dazu'),weg:whole(r.weg,'Ausgetreten'),quote:q});
+ if(Object.keys(o).length<2)throw Error('Da fehlt noch mindestens eine Zahl.');
+ const t=whole(r.tage,'Zeitraum');if(t===0)throw Error('Der Zeitraum muss mindestens ein Tag sein.');
+ if(t)o.tage=t;
+ return o}
+function okP(r,stand){
+ const titel=String(r?.titel??'').trim().slice(0,160);
+ if(!titel)throw Error('Bei ’nem Post fehlt der Titel.');
+ if(!isDate(r.datum))throw Error('Beim Post „'+titel+'“ fehlt das Datum.');
+ if(r.datum>today())throw Error('Der Post „'+titel+'“ liegt in der Zukunft.');
+ const o=clean({titel,datum:r.datum,ca:r.ca===true||undefined,art:ART.includes(r.art)?r.art:'Sonstiges',thema:String(r.thema??'').trim().slice(0,40)||undefined,kommentare:whole(r.kommentare,'Kommentare'),likes:whole(r.likes,'Likes'),stand:isDate(r.stand)?r.stand:stand});
+ if(o.kommentare==null&&o.likes==null)throw Error('Beim Post „'+titel+'“ fehlen Kommentare und Likes.');
+ return o}
+const norm=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function merge(d,k,zahlen,posts){
+ const c=d.c[k];
+ for(const s of zahlen){const o=c.zahlen.find(x=>x.datum===s.datum);if(!o)c.zahlen.push({...s});else{if(s.neu!=null)delete o.quote;Object.assign(o,s)}}
+ const used=new Set;
+ for(const p of posts){
+  // Gleicher Titel: bei ungefährem Datum bis 7 Tage Abstand, sonst nur am selben Tag
+  const m=c.posts.filter(x=>!used.has(x)&&norm(x.titel)===norm(p.titel)&&Math.abs(num(x.datum)-num(p.datum))<=(x.ca||p.ca?7:0)).sort((a,b)=>Math.abs(num(a.datum)-num(p.datum))-Math.abs(num(b.datum)-num(p.datum)))[0];
+  if(!m){const n={...p};c.posts.push(n);used.add(n);continue}
+  used.add(m);if(m.stand>p.stand)continue;
+  const q={...p};if(!(m.ca&&!p.ca)){q.datum=m.datum;delete q.ca}else delete m.ca;
+  Object.assign(m,q)}
+ c.zahlen.sort((a,b)=>a.datum<b.datum?-1:1);c.posts.sort((a,b)=>a.datum<b.datum?1:-1)}
+function readCode(t,base){
+ const a=t.indexOf('{'),b=t.lastIndexOf('}');let j;
+ try{j=JSON.parse(t.slice(a,b+1))}catch{throw Error('Den Code kann ich nicht lesen. Kopier ihn noch mal komplett, von der ersten bis zur letzten Klammer.')}
+ if(j?.skool!==1||!j.communities||typeof j.communities!=='object')throw Error('Das ist kein Skool-Check-Code.');
+ const d=structuredClone(base);let s=0,p=0,first;const st=isDate(j.stand)?j.stand:today();
+ for(const[k,v]of Object.entries(j.communities)){
+  if(!Object.hasOwn(COM,k))throw Error('Die Community „'+k+'“ kenn ich nicht.');
+  const z=(v.zahlen||[]).map(okS),o=(v.posts||[]).map(x=>okP(x,st));
+  if(z.length+o.length)first??=k;
+  s+=z.length;p+=o.length;merge(d,k,z,o)}
+ if(!s&&!p)throw Error('In dem Code stehen keine Zahlen drin.');
+ return{d,s,p,first}}
+
+// Ausgedachte Beispielzahlen, relativ zu heute, werden nie gespeichert
+function sample(){const d=empty(),t=num(today()),M={pfotenfreunde:[42,1],anpfiff:[28,.6],campingliebe:[35,.8]};
+ const P=[['Zeig mal deinen Hund beim Pennen','Foto-Aufruf','Alltag',19,24],['Wer von euch redet mit dem Hund?','Frage','Alltag',14,12],['Sofa: ja oder nein?','Umfrage','Zuhause',9,10],['Neu hier? Sag mal hallo','Willkommen','Ankommen',8,15],['Dein schönster Gassi-Moment','Foto-Aufruf','Gassi',16,21],['Was muss immer mit in die Tasche?','Frage','Gassi',11,8],['Kleine Info zum Kalender','Info','Organisation',1,5],['Der nasseste Hund gewinnt','Foto-Aufruf','Gassi',17,20],['Worüber habt ihr heute gelacht?','Frage','Alltag',12,9],['Neue Rubrik ab Montag','Info','Organisation',2,6],['Termine im Überblick','Info','Organisation',0,4],['Morgens oder abends los?','Umfrage','Gassi',7,8]];
+ for(const k in M){const[m,f]=M[k];
+  d.c[k].zahlen=[0,1,2,3,4,5,6,7].map(i=>({datum:iso(t-(7-i)*7),mitglieder:Math.round(m+i*i*.35*f+i*2*f),tage:30,besuche:Math.round((60+i*7)*f),neu:Math.round((7+i*.9)*f),weg:i%3}));
+  d.c[k].posts=P.map(([titel,art,thema,a,b],i)=>({titel,art,thema,datum:iso(t-4-i*4),kommentare:Math.round(a*f),likes:Math.round(b*f),stand:iso(t)}))}
+ return d}
+
+let real=empty(),prev=null,canSave=true,com='pfotenfreunde',edit={s:null,p:null},tt;
+function load(){try{const r=localStorage.getItem(KEY);if(r){const j=JSON.parse(r),e=empty();for(const k in COM)if(j.c?.[k])e.c[k]=j.c[k];e.bak=j.bak||null;real=e}else real=empty()}catch{canSave=false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(real));canSave=true}catch{canSave=false}}
+function toast(m,u){$('tMsg').textContent=m;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,u?9000:4000)}
+function commit(d,msg){prev=real;real=d;save();draw();toast(msg,true)}
+const view=()=>has(real)?real:sample();
+
+const quote=s=>s.besuche>0&&s.neu!=null?s.neu/s.besuche*100:s.quote;
+// Vergleichsstand: am nächsten an vier Wochen vorher, mindestens eine Woche alt
+function before(z,l,f){return z.filter(x=>f(x)!=null&&num(l.datum)-num(x.datum)>=7).sort((a,b)=>Math.abs(num(l.datum)-num(a.datum)-28)-Math.abs(num(l.datum)-num(b.datum)-28))[0]}
+const last=(z,f)=>z.filter(x=>f(x)!=null).at(-1);
+// Posts, die beim Ablesen jünger als 2 Tage waren, zählen noch nicht in den Schnitt
+const ripe=p=>num(p.stand||p.datum)-num(p.datum)>=2;
+function groups(posts,g,m){const o={};
+ for(const p of posts){if(p[m]==null||!ripe(p)||(g==='tag'&&p.ca))continue;const k=g==='tag'?TAG[wd(p.datum)]:g==='thema'?p.thema||'Ohne Thema':p.art;(o[k]??=[]).push(p[m])}
+ const r=Object.entries(o).map(([k,v])=>({k,n:v.length,a:v.reduce((x,y)=>x+y,0)/v.length}));
+ return g==='tag'?r.sort((a,b)=>TAG.indexOf(a.k)-TAG.indexOf(b.k)):r.sort((a,b)=>b.a-a.a)}
+function winner(r){const s=r.filter(x=>x.n>=3).sort((a,b)=>b.a-a.a);return s.length>1&&s[0].a>s[1].a?s[0]:null}
+
+function draw(){
+ const D=view(),c=D.c[com],z=c.zahlen,isDemo=!has(real);
+ $('demo').hidden=!isDemo;$('warn').hidden=canSave;
+ $('tabs').innerHTML=Object.entries(COM).map(([k,n])=>`<button data-c="${k}" aria-pressed="${k===com}">${n}</button>`).join('');
+ const gm=x=>x.mitglieder,l=last(z,gm),b=l&&before(z,l,gm),df=b&&l.mitglieder-b.mitglieder;
+ const cut=+$('per').value,all=c.posts,inP=all.filter(p=>!cut||num(today())-num(p.datum)<=cut);
+ const wA=winner(groups(all.filter(p=>num(today())-num(p.datum)<=90),'art','kommentare'));
+ $('head').textContent=!l?'Hier fehlen noch deine Mitgliederzahlen':!b?many(l.mitglieder,'Mitglied','Mitglieder')+', ab jetzt wird gezählt':df>0?many(df,'Mitglied','Mitglieder')+' mehr seit dem '+fd(b.datum):df<0?many(-df,'Mitglied','Mitglieder')+' weniger seit dem '+fd(b.datum):'Gleich viele Mitglieder wie am '+fd(b.datum);
+ $('sub').textContent=(l?'Jetzt seid ihr '+nf(l.mitglieder)+' bei '+COM[com]+' (Stand '+fd(l.datum)+').':'Füg unten deinen ersten Code ein oder trag ’nen Stand von Hand ein.')+(wA?' Am meisten geredet wird bei: '+wA.k+', im Schnitt '+many(Math.round(wA.a),'Kommentar','Kommentare')+'.':'');
+ const delta=(f,pct)=>{const x=last(z,f),y=x&&before(z,x,f);if(!x)return['–','noch nicht eingetragen'];const v=f(x),same=(x.tage||30)===(y?.tage||30)||f===gm;let t=f===gm?'Stand '+fd(x.datum):'in '+(x.tage||30)+' Tagen';if(y&&same){const e=v-f(y),r=pct?Math.round(e*10)/10:e;t+=', '+(r===0?'wie am ':(r>0?'+':'−')+nf(Math.abs(r),1)+(pct?' Punkte':'')+' seit ')+fd(y.datum)}return[nf(v,pct?1:0)+(pct?' %':''),t]};
+ $('kpi').innerHTML=[['Besuche auf der About-Seite',x=>x.besuche],['Neu dazugekommen',x=>x.neu],['Davon beigetreten',quote,1],['Ausgetreten',x=>x.weg]].map(([n,f,p])=>{const[v,t]=delta(f,p);return`<div>${n}<b>${v}</b><span class="small">${t}</span></div>`}).join('');
+ tips(c,z,all,wA);bars(inP);posts(inP);lists(isDemo?{zahlen:[],posts:[]}:c);chart();
+ $('bakInfo').textContent=isDemo?'':real.bak?'Letzte Sicherung: '+fd(real.bak)+(num(today())-num(real.bak)>14?'. Wird mal wieder Zeit, pack sie dir in die Notizen.':'.'):'Noch keine Sicherung. Kopier sie dir ab und zu in die Notizen.'}
+
+function tips(c,z,all,wA){const T=[];
+ const f=last(z,x=>x.neu!=null&&x.weg!=null?1:null);
+ if(f&&f.weg>f.neu)T.push(['Es gehen gerade mehr als kommen',`In ${f.tage||30} Tagen sind ${nf(f.weg)} raus und ${nf(f.neu)} rein. Frag mal offen in die Runde, was den Leuten fehlt.`]);
+ const q=last(z,quote),qb=q&&before(z,q,quote);
+ if(qb&&(q.tage||30)===(qb.tage||30)){const a=quote(q),b=quote(qb),e=Math.round((a-b)*10)/10;
+  if(e<=-1)T.push(['Guck mal auf deine About-Seite',`Es treten ${nf(a,1)} % der Besucher bei, am ${fd(qb.datum)} waren es ${nf(b,1)} %. Hast du seitdem was an Text oder Bild geändert?`]);
+  else if(q.besuche!=null&&qb.besuche!=null&&q.besuche<qb.besuche)T.push(['Mehr Leute auf die About-Seite holen',`Nur ${nf(q.besuche)} Besuche statt ${nf(qb.besuche)} am ${fd(qb.datum)}. Die Seite selbst hält sich, es kommen halt weniger vorbei. Ein Brücken-Post kann helfen.`])}
+ if(wA)T.push(['Mach mehr davon: '+wA.k,`Im Schnitt ${nf(wA.a,1)} Kommentare bei ${wA.n} Posts in den letzten 90 Tagen. Mehr als jede andere Post-Art, von der es genug gibt.`]);
+ const old=all.filter(p=>p.kommentare!=null&&num(today())-num(p.datum)>=28).sort((a,b)=>b.kommentare-a.kommentare)[0];
+ if(old&&old.kommentare>0)T.push(['Das könntest du noch mal aufgreifen',`„${old.titel}“ hatte ${many(old.kommentare,'Kommentar','Kommentare')} und ist schon ’n paar Wochen her.`]);
+ if(all[0]&&num(today())-num(all[0].datum)>7)T.push(['Zeit für ’nen neuen Post',`Der letzte, den ich hier kenn, ist vom ${fd(all[0].datum)}.`]);
+ if(!wA)T.push(['Noch ’n paar Posts eintragen','Ab drei Posts pro Art kann ich dir ehrlich sagen, was zieht. Vorher wär’s geraten.']);
+ if(z.length<2)T.push(['Nächste Woche wiederkommen','Mit ’nem zweiten Stand siehst du, ob deine Community wächst.']);
+ $('tips').innerHTML=T.slice(0,3).map(([a,b])=>`<li><h3>${esc(a)}</h3><p>${esc(b)}</p></li>`).join('')}
+
+function bars(ps){const g=$('grp').value,m=$('met').value,r=groups(ps,g,m),w=winner(r),mx=Math.max(1,...r.map(x=>x.a));
+ $('bars').innerHTML=r.map(x=>`<div class="bar${x===w?' best':''}" title="${esc(x.k)}: im Schnitt ${nf(x.a,1)} bei ${many(x.n,'Post','Posts')}"><span>${esc(x.k)}</span><i style="width:${x.a/mx*100}%"></i><span>${nf(x.a,1)}<small>${x.n<3?'erst ':''}${many(x.n,'Post','Posts')}</small></span></div>`).join('')||'<p>In dem Zeitraum gibt’s noch nix zum Auswerten.</p>';
+ const fr=ps.filter(p=>!ripe(p)).length,ca=g==='tag'?ps.filter(p=>p.ca&&ripe(p)).length:0;
+ $('note').textContent='Schnitt pro Post. Unter drei Posts ist das eher Zufall.'+(fr?' Noch zu frisch und nicht mitgezählt: '+many(fr,'Post','Posts')+'.':'')+(ca?' Ohne genaues Datum, deshalb hier raus: '+many(ca,'Post','Posts')+'.':'')}
+function posts(ps){const m=$('met').value,s=ps.filter(p=>p[m]!=null&&ripe(p)).sort((a,b)=>b[m]-a[m]),n=Math.min(4,Math.floor(s.length/2)),
+ h=a=>a.map(p=>`<div class="row"><div><b>${esc(p.titel)}</b><br><span class="small">${esc(p.art)}, ${p.ca?'um den ':''}${fd(p.datum)}</span></div><div>${info(p)}</div></div>`).join('')||'<p class="small">Dafür brauch ich mindestens zwei Posts.</p>';
+ $('best').innerHTML=h(s.slice(0,n));$('flop').innerHTML=h(n?s.slice(-n).reverse():[])}
+const info=p=>`<span class="small">${[p.kommentare!=null&&many(p.kommentare,'Kommentar','Kommentare'),p.likes!=null&&many(p.likes,'Like','Likes')].filter(Boolean).join('<br>')}</span>`;
+function lists(c){const act=(t,i,n)=>`<div class="act"><button class="link" data-e="${t}${i}" aria-label="${esc(n)} ändern">Ändern</button><button class="link" data-d="${t}${i}" aria-label="${esc(n)} löschen">Löschen</button></div>`;
+ $('lS').innerHTML=c.zahlen.map((s,i)=>`<div class="row"><div><b>${fd(s.datum,1)}</b><br><span class="small">${[s.mitglieder!=null&&nf(s.mitglieder)+' Mitglieder',s.besuche!=null&&nf(s.besuche)+' Besuche',s.neu!=null&&nf(s.neu)+' neu',s.weg!=null&&nf(s.weg)+' raus',s.quote!=null&&nf(s.quote,1)+' % Quote'].filter(Boolean).join(', ')}</span></div>${act('s',i,'Stand vom '+fd(s.datum))}</div>`).reverse().join('')||'<p class="small">Noch nix eingetragen.</p>';
+ $('lP').innerHTML=c.posts.map((p,i)=>`<div class="row"><div><b>${esc(p.titel)}</b><br><span class="small">${fd(p.datum,1)}, ${esc(p.art)}${p.thema?', '+esc(p.thema):''}, ${p.kommentare??'–'} Kommentare, ${p.likes??'–'} Likes</span></div>${act('p',i,p.titel)}</div>`).join('')||'<p class="small">Noch nix eingetragen.</p>'}
+
+let pts=[],sel=-1;
+function chart(){const s=$('chart'),W=s.clientWidth,H=s.clientHeight,z=view().c[com].zahlen.filter(x=>x.mitglieder!=null);
+ $('tip').hidden=true;sel=-1;pts=[];s.parentNode.hidden=!z.length;if(!z.length||!W)return;
+ s.setAttribute('aria-label','Mitglieder bei '+COM[com]+': '+z.map(x=>fd(x.datum)+' '+x.mitglieder).join(', '));
+ let lo=Math.min(...z.map(x=>x.mitglieder)),hi=Math.max(...z.map(x=>x.mitglieder));const g=Math.max(2,Math.ceil((hi-lo)*.15));lo=Math.max(0,lo-g);hi+=g;
+ const a=num(z[0].datum),e=num(z.at(-1).datum),L=44,R=W-26,T=26,B=H-30,y=v=>B-(v-lo)/(hi-lo)*(B-T);
+ pts=z.map(x=>({x:a===e?(L+R)/2:L+(num(x.datum)-a)/(e-a)*(R-L),y:y(x.mitglieder),d:x}));
+ const tk=[...new Set([lo,Math.round((lo+hi)/2),hi])],end=pts.at(-1);
+ s.innerHTML=tk.map(v=>`<line x1="${L}" x2="${R}" y1="${y(v)}" y2="${y(v)}" stroke="#6b5340"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${nf(v)}</text>`).join('')+
+ `<polyline points="${pts.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="#f5a623" stroke-width="2.5" stroke-linejoin="round"/>`+
+ pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4" fill="#f5a623" stroke="#3d2c1e" stroke-width="2"/>`).join('')+
+ `<text x="${end.x}" y="${end.y-12}" text-anchor="middle" style="font-weight:700;font-size:16px;fill:#fdf7ef">${nf(end.d.mitglieder)}</text>`+
+ (a===e?`<text x="${end.x}" y="${H-8}" text-anchor="middle">${fd(z[0].datum,1)}</text>`:`<text x="${L}" y="${H-8}">${fd(z[0].datum,1)}</text><text x="${R+20}" y="${H-8}" text-anchor="end">${fd(z.at(-1).datum,1)}</text>`)+
+ '<line id="cur" y1="'+T+'" y2="'+B+'" stroke="#fdf7ef" visibility="hidden"/>'}
+function hover(i){if(!pts[i])return;sel=i;const p=pts[i],t=$('tip'),c=$('cur');c.setAttribute('x1',p.x);c.setAttribute('x2',p.x);c.setAttribute('visibility','visible');t.textContent=fd(p.d.datum)+': '+many(p.d.mitglieder,'Mitglied','Mitglieder');t.hidden=false;t.style.left=Math.max(0,Math.min(p.x-t.offsetWidth/2,$('chart').clientWidth-t.offsetWidth))+'px'}
+function unhover(){$('tip').hidden=true;$('cur')?.setAttribute('visibility','hidden')}
+const near=e=>{const x=e.clientX-$('chart').getBoundingClientRect().left;hover(pts.reduce((b,p,i)=>Math.abs(p.x-x)<Math.abs(pts[b].x-x)?i:b,0))};
+$('chart').addEventListener('pointermove',near);$('chart').addEventListener('pointerdown',near);
+$('chart').addEventListener('pointerleave',unhover);$('chart').addEventListener('blur',unhover);
+$('chart').addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d)return;e.preventDefault();hover(sel<0?pts.length-1:Math.max(0,Math.min(pts.length-1,sel+d)))});
+
+const SF=['datum','mitglieder','tage','besuche','neu','weg','quote'],PF=['titel','datum','art','thema','kommentare','likes','ca'];
+const err=(i,m)=>{$(i).textContent=m||'';$(i).hidden=!m};
+function fill(t,r){for(const f of t==='s'?SF:PF){const e=$(t+'_'+f);if(f==='ca')e.checked=!!r?.ca;else e.value=r?.[f]??(f==='art'?ART[0]:'')}err(t+'Err')}
+function mode(t,k){edit[t]=k;$(t+'X').hidden=!k;$(t+'Btn').textContent=(t==='s'?'Stand':'Post')+(k?' ändern':' speichern')}
+const get=(t,F)=>Object.fromEntries(F.map(f=>[f,f==='ca'?$('p_ca').checked:$(t+'_'+f).value.trim()]));
+const idS=s=>s.datum,idP=p=>p.datum+'|'+p.titel;
+function submit(t){const S=t==='s';try{
+  const r=get(t,S?SF:PF);if(!r.datum)throw Error('Da fehlt noch das Datum.');
+  const o=S?okS(r):okP(r,today()),d=structuredClone(real),c=d.c[com],arr=S?'zahlen':'posts',id=S?idS:idP;
+  if(edit[t])c[arr]=c[arr].filter(x=>id(x)!==edit[t]);
+  merge(d,com,S?[o]:[],S?[]:[o]);mode(t,null);fill(t);commit(d,S?'Stand gespeichert':'Post gespeichert')}catch(e){err(t+'Err',e.message)}}
+$('fS').addEventListener('submit',e=>{e.preventDefault();submit('s')});$('fP').addEventListener('submit',e=>{e.preventDefault();submit('p')});
+for(const t of['s','p'])$(t+'X').addEventListener('click',()=>{mode(t,null);fill(t)});
+$('dL').addEventListener('click',e=>{const b=e.target.closest('[data-e],[data-d]');if(!b)return;const v=b.dataset.e||b.dataset.d,t=v[0],i=+v.slice(1),arr=t==='s'?'zahlen':'posts',r=real.c[com][arr][i];
+ if(b.dataset.d){const d=structuredClone(real);d.c[com][arr].splice(i,1);mode(t,null);commit(d,'Gelöscht')}
+ else{fill(t,r);mode(t,t==='s'?idS(r):idP(r));const x=$(t==='s'?'dS':'dP');x.open=true;x.scrollIntoView({block:'start'});$(t==='s'?'s_datum':'p_titel').focus()}});
+$('tabs').addEventListener('click',e=>{const k=e.target.dataset.c;if(!k)return;com=k;for(const t of['s','p'])if(edit[t]){mode(t,null);fill(t)}draw();$('tabs').querySelector('[aria-pressed=true]').focus()});
+for(const i of['grp','met','per'])$(i).addEventListener('change',draw);
+$('imp').addEventListener('click',()=>{try{const{d,s,p,first}=readCode($('code').value,real);com=first;err('codeErr');$('code').value='';for(const t of['s','p']){mode(t,null)}commit(d,'Übernommen: '+many(s,'Stand','Stände')+', '+many(p,'Post','Posts'));scrollTo({top:0})}catch(e){err('codeErr',e.message)}});
+$('bak').addEventListener('click',async()=>{if(!has(real))return toast('Es gibt noch nix zu sichern');
+ const t=JSON.stringify({skool:1,stand:today(),communities:real.c});
+ try{await navigator.clipboard.writeText(t);real.bak=today();save();draw();toast('Kopiert. Pack’s dir in die Notizen.')}
+ catch{$('code').value=t;$('code').focus();$('code').select();toast('Kopieren ging nicht von alleine. Der Code steht im Feld, kopier ihn von da.')}});
+$('undo').addEventListener('click',()=>{if(prev){real=prev;prev=null;save();draw()}$('toast').hidden=true});
+addEventListener('storage',e=>{if(e.key===KEY){load();prev=null;draw()}});
+$('p_art').innerHTML=ART.map(a=>`<option>${a}</option>`).join('');
+new ResizeObserver(()=>chart()).observe($('chart').parentNode);
+const ALL=['grp','met','per','code',...SF.map(f=>'s_'+f),...PF.map(f=>'p_'+f)];
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({com,edit,open:['dS','dP','dL'].filter(i=>$(i).open),v:Object.fromEntries(ALL.map(i=>[i,i==='p_ca'?$(i).checked:$(i).value]))}));
+function start(s){load();if(s&&s.v){if(Object.hasOwn(COM,s.com))com=s.com;for(const i of ALL)if(s.v[i]!=null){if(i==='p_ca')$(i).checked=s.v[i];else $(i).value=s.v[i]}for(const t of['s','p'])mode(t,s.edit?.[t]||null);for(const i of s.open||[])if($(i))$(i).open=true}draw()}
+hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
